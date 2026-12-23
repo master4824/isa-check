@@ -1,0 +1,25 @@
+[package]
+name = "isa-check"
+version = "0.2.0"
+edition = "2021"
+description = "Cross-platform x86/x86-64 ISA regression & symbol blame gate for CI (PE, ELF, Mach-O, .whl)"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/master4824/isa-check"
+keywords = ["x86", "simd", "avx2", "sigill", "ci"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+iced-x86 = "1.22"
+object = "0.41"
+pdb = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+undname = "2.1"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+lto = "thin"
+strip = true

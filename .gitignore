@@ -1,0 +1,6 @@
+target/
+demo/*.exe
+demo/*.pdb
+demo/*.obj
+demo/*.ilk
+dist/
