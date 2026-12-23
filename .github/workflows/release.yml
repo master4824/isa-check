@@ -22,11 +22,6 @@ jobs:
             rust_targets: x86_64-pc-windows-msvc
             manylinux: auto
             asset_kind: windows
-          - os: macos-latest
-            maturin_target: universal2-apple-darwin
-            rust_targets: "aarch64-apple-darwin x86_64-apple-darwin"
-            manylinux: auto
-            asset_kind: macos
     steps:
       - uses: actions/checkout@v4
 
@@ -44,11 +39,6 @@ jobs:
           elif [ "${{ matrix.asset_kind }}" = "windows" ]; then
             cargo build --release --locked
             cp target/release/isa-check.exe release-assets/isa-check-windows-x86_64.exe
-          elif [ "${{ matrix.asset_kind }}" = "macos" ]; then
-            cargo build --release --locked --target aarch64-apple-darwin
-            cargo build --release --locked --target x86_64-apple-darwin
-            lipo -create               target/aarch64-apple-darwin/release/isa-check               target/x86_64-apple-darwin/release/isa-check               -output isa-check
-            tar -czf release-assets/isa-check-macos-universal.tar.gz isa-check
           fi
 
       - name: Build Python wheel
