@@ -12,8 +12,9 @@ Tools that simply list every SIMD instruction in a binary drown you in false pos
 1. **Separates runtime-guarded CRT dispatch** (when `cpuid` + `xgetbv` are present) and flags `TZCNT`/`LZCNT` accurately as non-`SIGILL` `BSF`/`BSR` aliases on pre-Haswell Intel CPUs.
 2. **`isa-check diff <old> <new>`** catches **only newly introduced** ISA regressions with demangled symbol names and exact instruction offsets.
 
-Real-world proof on an **Intel Core i3-3210 (Ivy Bridge — AVX1, no AVX2/BMI2/FMA)**:
+### Real-world proof on an Intel Core i3-3210 (Ivy Bridge — AVX1, no AVX2/BMI2/FMA)
 
+~~~text
 > isa-check diff demo\good.exe demo\bad.exe --target ivy-bridge --fail-on-regression
 [REGRESSION] ISA DIFF: demo\good.exe -> demo\bad.exe
 Effective ISA: x86-64-v2 -> x86-64-v3
@@ -26,14 +27,23 @@ Newly Affected Functions:
 
 > demo\bad.exe --crash
 EXIT_CODE=-1073741795   # 0xC000001D (STATUS_ILLEGAL_INSTRUCTION)
-(Running bad.exe without --crash printed OK! — the exact way --version smoke tests miss fatal BMI2/AVX2 crashes in production.)
-Install
+~~~
+
+*(Running `bad.exe` without `--crash` printed `OK!` — the exact way `--version` smoke tests miss fatal `BMI2`/`AVX2` crashes in production.)*
+
+## Install
+
+~~~bash
 uvx isa-check app.exe --target ivy-bridge
 # or
 pip install isa-check
 # or
 cargo build --release
-Usage
+~~~
+
+## Usage
+
+~~~bash
 # Scan a single binary or wheel against a target CPU baseline
 isa-check app.exe --target ivy-bridge
 isa-check dist/pkg-1.0-cp312-win_amd64.whl --fail-above v2
@@ -46,7 +56,22 @@ isa-check lib.so --target v2 --allow-symbol "*_avx2*" --allow-symbol "*_ifunc*"
 
 # JSON or SARIF 2.1.0 output for GitHub Code Scanning
 isa-check app.exe --target v2 --format sarif > isa-check.sarif
-Honest Limitations
-Static binary analysis cannot prove with 100% certainty whether an arbitrary function is reachable behind a runtime CPUID guard in another module. Use isa-check diff + --allow-symbol as your fast CI regression gate, and pair it with emulated runtime tests (e.g. QEMU -cpu Nehalem) for high-stakes releases.
-License
+~~~
+
+## GitHub Action
+
+~~~yaml
+- uses: master4824/isa-check@main
+  with:
+    file: dist/my-app.exe
+    old_file: previous-release/my-app.exe
+    target: ivy-bridge
+~~~
+
+## Honest Limitations
+
+Static binary analysis cannot prove with 100% certainty whether an arbitrary function is reachable behind a runtime CPUID guard in another module. Use `isa-check diff` + `--allow-symbol` as your fast CI regression gate, and pair it with emulated runtime tests (e.g. QEMU `-cpu Nehalem`) for high-stakes releases.
+
+## License
+
 MIT — Copyright (c) 2026 master4824
